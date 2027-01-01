@@ -1,0 +1,2 @@
+ALTER TABLE event_types
+  ADD COLUMN IF NOT EXISTS show_in_kiosk BOOLEAN NOT NULL DEFAULT true;

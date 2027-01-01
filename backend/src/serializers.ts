@@ -85,6 +85,7 @@ export type EventTypeRow = {
   color: string | null;
   voice_aliases?: string[];
   is_active: boolean;
+  show_in_kiosk: boolean;
   archived_at: Date | string | null;
   created_at: Date | string;
   updated_at: Date | string;
@@ -190,6 +191,7 @@ export function serializeEventType(row: EventTypeRow) {
     color: row.color,
     voiceAliases: row.voice_aliases ?? [],
     isActive: row.is_active,
+    showInKiosk: row.show_in_kiosk,
     archivedAt: iso(row.archived_at),
     totalEvents: row.total_events ?? 0,
     pointEvents: row.point_events ?? 0,

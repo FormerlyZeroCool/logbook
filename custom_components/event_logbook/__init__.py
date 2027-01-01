@@ -80,6 +80,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         int(entry.data.get(CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL)),
     )
     await coordinator.async_config_entry_first_refresh()
+
+    # This integration has no entities to subscribe on its behalf. The first
+    # listener starts interval polling, and unloading the entry stops it.
+    def catalog_changed() -> None:
+        if coordinator.last_update_success:
+            _LOGGER.debug("Logbook catalog has %d active event types", len(coordinator.data.event_types))
+
+    entry.async_on_unload(coordinator.async_add_listener(catalog_changed))
     runtime = LogbookRuntime(client=client, coordinator=coordinator, capabilities=capabilities)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = runtime
 

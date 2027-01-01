@@ -15,6 +15,7 @@ Every event references an existing event type. An event type may define:
 - an optional measurement dimension
 - a default display/input unit
 - active or archived status
+- kiosk visibility (`showInKiosk`, enabled by default)
 
 Event types do not permanently define point or duration behavior. The write action determines the event shape.
 
@@ -207,9 +208,12 @@ Schema files are applied in filename order and recorded in `schema_migrations`:
 ```text
 migrations/001_init.sql
 migrations/002_voice_reliability.sql
+migrations/003_event_type_kiosk.sql
 ```
 
 `001_init.sql` creates the core catalog and event schema. `002_voice_reliability.sql` adds voice aliases and idempotency storage. Unit conversion is performed in TypeScript rather than database triggers.
+
+`003_event_type_kiosk.sql` gives existing and new event types a default of `true` without a backfill. Set `showInKiosk` to `false` on create or update to hide an active type from the kiosk. Other updates preserve this setting. The voice catalog still includes every active type.
 
 The production Compose stack uses a TimescaleDB hypertable, so Timescale-specific behavior must be validated against the real container rather than only an in-memory PostgreSQL emulator.
 

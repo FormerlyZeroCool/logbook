@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 from datetime import datetime, timezone
 import importlib.util
 import json
 from pathlib import Path
 import sys
 import types
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT.parent / "custom_components" / "event_logbook"
@@ -85,6 +88,40 @@ def test_prompt_contains_exact_catalog_keys_aliases_and_units():
     assert "feed Jay, Jay feeding" in prompt
     assert "fl_oz_us" in prompt
     assert "ml" in prompt
+
+
+def test_llm_refreshes_six_cached_types_before_building_prompt_and_tools(monkeypatch):
+    # Keep this test runnable without a Home Assistant installation.
+    llm = SimpleNamespace(API=SimpleNamespace, APIInstance=SimpleNamespace, LLMContext=object)
+    clock = SimpleNamespace(utcnow=lambda: sample_clock().utc_datetime)
+    build_tools = Mock(return_value=[])
+    for name, module in {
+        "homeassistant.core": SimpleNamespace(HomeAssistant=object),
+        "homeassistant.helpers": SimpleNamespace(llm=llm),
+        "homeassistant.helpers.llm": llm,
+        "homeassistant.util": SimpleNamespace(dt=clock),
+        f"{PACKAGE_NAME}.runtime": SimpleNamespace(LogbookRuntime=object),
+        f"{PACKAGE_NAME}.tools": SimpleNamespace(build_tools=build_tools),
+    }.items():
+        monkeypatch.setitem(sys.modules, name, module)
+
+    api = _load_module("llm_api", "llm_api.py")
+    entries = [{"key": f"type_{i}", "name": f"Type {i}"} for i in range(1, 10)]
+    coordinator = SimpleNamespace(data=VoiceCatalog.from_dict({"eventTypes": entries[:6]}))
+
+    async def refresh():
+        coordinator.data = VoiceCatalog.from_dict({"eventTypes": entries})
+
+    coordinator.async_refresh = refresh
+    runtime = SimpleNamespace(coordinator=coordinator, client=object())
+    hass = SimpleNamespace(config=SimpleNamespace(time_zone="America/New_York"))
+    instance = asyncio.run(api.LogbookAPI(hass, runtime).async_get_api_instance(None))
+
+    build_tools.assert_called_once_with(runtime.client, coordinator.data)
+    assert coordinator.data.event_type_keys == tuple(item["key"] for item in entries)
+    assert "All active event type keys (9)" in instance.api_prompt
+    for item in entries:
+        assert f"- {item['key']} — {item['name']}:" in instance.api_prompt
 
 
 def test_manifest_declares_a_single_config_entry_custom_integration():
