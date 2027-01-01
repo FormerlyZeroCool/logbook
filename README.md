@@ -22,7 +22,7 @@ logbook/
 | Monorepo | 0.11.12 |
 | Backend | 0.11.0 |
 | Frontend | 0.13.7 |
-| Home Assistant integration | 0.1.8 |
+| Home Assistant integration | 0.1.9 |
 
 ## Features
 

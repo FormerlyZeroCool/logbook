@@ -129,7 +129,7 @@ def test_manifest_declares_a_single_config_entry_custom_integration():
     assert manifest == {
         "domain": "event_logbook",
         "name": "Logbook Events",
-        "version": "0.1.8",
+        "version": "0.1.9",
         "config_flow": True,
         "single_config_entry": True,
         "integration_type": "service",
