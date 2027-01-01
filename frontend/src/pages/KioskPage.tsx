@@ -11,6 +11,8 @@ export function KioskPage() {
   const nowMs = useCurrentTime();
   const query = useQuery<EventTypeSummary[]>({
     queryKey: ['kiosk'],
+    // Reopen with fresh data so a recently hidden panel never flashes from cache.
+    gcTime: 0,
     queryFn: () => api.listEventTypes(1, false)
   });
 
@@ -41,7 +43,7 @@ export function KioskPage() {
       </div>
     );
   }
-  if (pageCount === 0) return <div className="kiosk-state">No active event types yet.</div>;
+  if (pageCount === 0) return <div className="kiosk-state">No event types to show in kiosk mode.</div>;
 
   return (
     <section className="kiosk-page" aria-label="Logbook kiosk activity">

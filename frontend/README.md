@@ -23,7 +23,7 @@ Shows the three newest events for each active event type, along with time since 
 
 ### Kiosk
 
-Provides a full-screen activity view at `/kiosk` for wall displays and Home Assistant Webpage dashboards. It keeps the navigation bar, removes the normal page heading, and shows only the newest event for each active event type. Up to six responsive panels fill the available viewport; additional groups rotate automatically every 10 seconds. Each panel prioritizes the event-type name, shows a secondary latest value, places the latest start/recorded and finish times on separate full-width rows, and displays the newest event note as a single ellipsized line when present. Duration totals are intentionally omitted.
+Provides a full-screen activity view at `/kiosk` for wall displays and Home Assistant Webpage dashboards. It keeps the navigation bar, removes the normal page heading, and shows the newest event for each visible active event type. In **New event type** or **Manage type**, clear **Show in kiosk mode** to hide a type while keeping it available for logging, voice, and charts. The box is checked by default. Up to six responsive panels fill the available viewport; additional groups rotate automatically every 10 seconds. Each panel prioritizes the event-type name, shows a secondary latest value, places the latest start/recorded and finish times on separate full-width rows, and displays the newest event note as a single ellipsized line when present. Duration totals are intentionally omitted.
 
 ### Events
 

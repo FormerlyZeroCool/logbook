@@ -23,6 +23,7 @@ function eventType(index: number): EventTypeSummary {
     icon: null,
     color: null,
     isActive: true,
+    showInKiosk: true,
     archivedAt: null,
     totalEvents: 0,
     pointEvents: 0,
@@ -43,6 +44,17 @@ test('kiosk groups active event types into pages of six and rotates every ten se
   assert.equal(KIOSK_PAGE_SIZE, 6);
   assert.equal(KIOSK_ROTATION_INTERVAL_MS, 10_000);
   assert.deepEqual(pages.map((page: EventTypeSummary[]) => page.length), [6, 6, 2]);
+});
+
+test('kiosk removes hidden and archived types before paging without changing the catalog', (): void => {
+  const types = Array.from({ length: 9 }, (_, index: number) => eventType(index));
+  types[1]!.showInKiosk = false;
+  types[6]!.isActive = false;
+  const pages = buildKioskPages(types);
+  assert.deepEqual(pages.map(page => page.map(type => type.id)), [['0', '2', '3', '4', '5', '7'], ['8']]);
+  assert.equal(types.length, 9);
+  assert.equal(types[1]!.isActive, true);
+  assert.deepEqual(buildKioskPages([types[1]!, types[6]!]), []);
 });
 
 test('kiosk is routed and available from the shared navigation', async (): Promise<void> => {

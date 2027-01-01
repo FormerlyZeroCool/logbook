@@ -83,6 +83,7 @@ export type EventTypeSummary = {
   icon: string | null;
   color: string | null;
   isActive: boolean;
+  showInKiosk: boolean;
   archivedAt: string | null;
   totalEvents: number;
   pointEvents: number;

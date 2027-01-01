@@ -112,6 +112,7 @@ export const api = {
     defaultUnitKey?: string | null;
     icon?: string | null;
     color?: string | null;
+    showInKiosk?: boolean;
   }) => request<EventTypeSummary>('/event-types', { method: 'POST', body: JSON.stringify(body) }),
 
   updateEventType: (key: string, body: {
@@ -122,6 +123,7 @@ export const api = {
     icon?: string | null;
     color?: string | null;
     isActive?: boolean;
+    showInKiosk?: boolean;
   }) => request<EventTypeSummary>(`/event-types/${encodeURIComponent(key)}`, {
     method: 'PATCH',
     body: JSON.stringify(body)

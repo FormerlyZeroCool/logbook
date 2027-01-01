@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { api } from '../api';
 import type { UnitDefinition, UnitTypeDefinition } from '../types';
+import { KioskVisibilityCheckbox } from './KioskVisibilityCheckbox';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input, Select, Textarea } from './ui/form-controls';
@@ -29,7 +30,8 @@ export function NewEventTypeDialog({ unitTypes, onCreated }: { unitTypes: UnitTy
         description: String(form.get('description') || '') || null,
         unitTypeKey: selectedUnitTypeKey || null,
         defaultUnitKey: selectedUnitTypeKey ? String(form.get('defaultUnitKey')) : null,
-        color: String(form.get('color') || '') || null
+        color: String(form.get('color') || '') || null,
+        showInKiosk: form.has('showInKiosk')
       });
       setOpen(false);
       setSelectedUnitTypeKey('');
@@ -71,6 +73,7 @@ export function NewEventTypeDialog({ unitTypes, onCreated }: { unitTypes: UnitTy
             </FormField>
           )}
           <FormField label="Accent color" htmlFor="event-color"><Input id="event-color" name="color" type="color" defaultValue="#60a5fa" className="h-11 p-1" /></FormField>
+          <KioskVisibilityCheckbox />
           {error && <p className="error-message">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
