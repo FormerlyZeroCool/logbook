@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { QueryResult, QueryResultRow } from 'pg';
+import { newDb } from 'pg-mem';
 import { describe, expect, it } from 'vitest';
 import type { DatabasePool } from './db/pool.js';
 import { registerEventTypeRoutes } from './routes/event-types.js';
@@ -37,6 +39,7 @@ async function buildTestApp(): Promise<{ app: FastifyInstance; rawSql: string[] 
           icon: null,
           color: null,
           is_active: true,
+          show_in_kiosk: false,
           archived_at: null,
           total_events: 3,
           point_events: 1,
@@ -60,6 +63,28 @@ async function buildTestApp(): Promise<{ app: FastifyInstance; rawSql: string[] 
   return { app, rawSql };
 }
 
+describe('event type kiosk visibility', () => {
+  it('defaults existing and newly inserted types to visible without backfilling', async () => {
+    const db = newDb().public;
+    db.none("CREATE TABLE event_types (key TEXT PRIMARY KEY); INSERT INTO event_types VALUES ('a')");
+    db.none(await readFile('migrations/003_event_type_kiosk.sql', 'utf8'));
+    db.none("INSERT INTO event_types (key) VALUES ('b')");
+    expect(db.many('SELECT key, show_in_kiosk FROM event_types ORDER BY key')).toEqual([
+      { key: 'a', show_in_kiosk: true },
+      { key: 'b', show_in_kiosk: true }
+    ]);
+  });
+
+  it('rejects non-boolean visibility before touching the database', async () => {
+    const { app, rawSql } = await buildTestApp();
+    const payload = { key: 'water', name: 'Water', showInKiosk: 'false' };
+    expect((await app.inject({ method: 'POST', url: '/event-types', payload })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'PATCH', url: '/event-types/water', payload })).statusCode).toBe(400);
+    expect(rawSql).toEqual([]);
+    await app.close();
+  });
+});
+
 describe('event type activity timestamps', () => {
   it('returns independent latest start and latest completed finish timestamps', async () => {
     const { app, rawSql } = await buildTestApp();
@@ -68,6 +93,8 @@ describe('event type activity timestamps', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       eventTypes: [{
+        isActive: true,
+        showInKiosk: false,
         latestStartedAt: '2026-07-16T19:45:00.000Z',
         latestEndedAt: '2026-07-16T19:30:00.000Z',
         ongoingEvents: 1

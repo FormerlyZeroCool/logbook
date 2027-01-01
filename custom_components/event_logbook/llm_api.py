@@ -27,10 +27,15 @@ class LogbookAPI(llm.API):
 
     async def async_get_api_instance(self, llm_context: LLMContext) -> APIInstance:
         """Return the current catalog-backed Logbook tools."""
-        catalog = self.runtime.coordinator.data
+        # Include changes made since the last poll in both the prompt and tool
+        # schemas. On a failed refresh HA retains the last successful catalog.
+        coordinator = self.runtime.coordinator
+        await coordinator.async_refresh()
+        catalog = coordinator.data
         tools = build_tools(self.runtime.client, catalog)
         _LOGGER.debug(
-            "Providing Logbook LLM API tools: %s",
+            "Providing Logbook LLM API tools for %d active event types: %s",
+            len(catalog.event_types),
             [tool.name for tool in tools],
         )
         clock = current_time_context(

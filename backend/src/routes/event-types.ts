@@ -241,15 +241,19 @@ export async function registerEventTypeRoutes(app: FastifyInstance, db: Database
   });
 
   app.post('/event-types', async (request: FastifyRequest, reply: FastifyReply) => {
-    const body = eventTypeCreateSchema.parse(request.body);
+    const parsed = eventTypeCreateSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: 'validation_error', message: 'Request validation failed', issues: parsed.error.issues });
+    }
+    const body = parsed.data;
     const selection = await resolveUnitSelection(db, body.unitTypeKey, body.defaultUnitKey, reply);
     if (selection === undefined) return;
 
     try {
       const result = await db.query<EventTypeRow>(`
         INSERT INTO event_types(
-          key, name, description, unit_type_id, default_unit_id, icon, color, voice_aliases
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          key, name, description, unit_type_id, default_unit_id, icon, color, voice_aliases, show_in_kiosk
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *
       `, [
         body.key,
@@ -259,7 +263,8 @@ export async function registerEventTypeRoutes(app: FastifyInstance, db: Database
         selection?.defaultUnitId ?? null,
         body.icon ?? null,
         body.color ?? null,
-        body.voiceAliases ?? []
+        body.voiceAliases ?? [],
+        body.showInKiosk ?? true
       ]);
       const created = await getEventType(db, result.rows[0]!.key);
       return reply.code(201).send(serializeEventType(created!));
@@ -273,7 +278,11 @@ export async function registerEventTypeRoutes(app: FastifyInstance, db: Database
 
   app.patch('/event-types/:key', async (request: FastifyRequest, reply: FastifyReply) => {
     const key = eventTypeKeySchema.parse((request.params as { key: string }).key);
-    const body = eventTypeUpdateSchema.parse(request.body);
+    const parsed = eventTypeUpdateSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: 'validation_error', message: 'Request validation failed', issues: parsed.error.issues });
+    }
+    const body = parsed.data;
     const row = await getEventType(db, key);
     if (!row) {
       return reply.code(404).send({ error: 'not_found', message: `Unknown event type: ${key}` });
@@ -320,6 +329,7 @@ export async function registerEventTypeRoutes(app: FastifyInstance, db: Database
         color = $7,
         voice_aliases = $8,
         is_active = $9,
+        show_in_kiosk = COALESCE($10, show_in_kiosk),
         archived_at = CASE
           WHEN $9 = true THEN NULL
           WHEN $9 = false THEN COALESCE(archived_at, now())
@@ -335,7 +345,8 @@ export async function registerEventTypeRoutes(app: FastifyInstance, db: Database
       body.icon === undefined ? row.icon : body.icon,
       body.color === undefined ? row.color : body.color,
       body.voiceAliases === undefined ? (row.voice_aliases ?? []) : body.voiceAliases,
-      body.isActive ?? row.is_active
+      body.isActive ?? row.is_active,
+      body.showInKiosk ?? null
     ]);
 
     return serializeEventType((await getEventType(db, key))!);

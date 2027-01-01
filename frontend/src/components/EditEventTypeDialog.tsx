@@ -3,6 +3,7 @@ import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import type { EventTypeSummary, UnitDefinition, UnitTypeDefinition } from '../types';
+import { KioskVisibilityCheckbox } from './KioskVisibilityCheckbox';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input, Select, Textarea } from './ui/form-controls';
@@ -37,7 +38,8 @@ export function EditEventTypeDialog({ eventType, unitTypes, onChanged, deleteRed
         defaultUnitKey: selectedUnitTypeKey ? String(form.get('defaultUnitKey')) : null,
         icon: String(form.get('icon') || '') || null,
         color: String(form.get('color') || '') || null,
-        isActive: form.get('isActive') === 'on'
+        isActive: form.get('isActive') === 'on',
+        showInKiosk: form.has('showInKiosk')
       });
       setOpen(false);
       onChanged();
@@ -106,6 +108,7 @@ export function EditEventTypeDialog({ eventType, unitTypes, onChanged, deleteRed
             Accept new events
           </label>
           {!eventType.isActive && <p className="archive-note">Archived types remain available for history and charts but reject new events.</p>}
+          <KioskVisibilityCheckbox defaultChecked={eventType.showInKiosk} />
           {error && <p className="error-message">{error}</p>}
           <DialogFooter className="justify-between">
             {eventType.totalEvents === 0 ? (

@@ -14,6 +14,7 @@ Tool selection rules:
 - Use LogbookGetLatestEvent when the user asks when the latest event started or ended, whether it is still ongoing, what its value was, or what notes it contains.
 - Use LogbookUpdateLatestEvent when the user corrects the start time, value, unit, text, or note of the most recent event.
 - Use LogbookListEventTypes when the user asks what can be recorded or when the intended event type remains genuinely ambiguous after consulting the catalog below.
+- When asked for all available event types, list every active type returned by LogbookListEventTypes by name, including types without recorded events.
 - Always provide an exact existing event_type_key. Do not invent new event types.
 - Use only a unit_key listed as compatible with the chosen event type. Do not invent unit keys.
 - Event types do not have a permanently fixed point/duration mode. Choose point versus duration based on what the user says happened.
@@ -64,6 +65,9 @@ def build_prompt(catalog: VoiceCatalog, clock: CurrentTimeContext) -> str:
         lines.append("- No active event types are currently configured.")
         return "\n".join(lines)
 
+    # Keep the complete key list together before potentially long unit and alias details.
+    keys = catalog.event_type_keys
+    lines.append(f"All active event type keys ({len(keys)}): {', '.join(keys)}")
     for event_type in catalog.event_types:
         details: list[str] = []
         if event_type.description:

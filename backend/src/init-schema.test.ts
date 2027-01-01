@@ -5,12 +5,12 @@ import { describe, expect, it } from 'vitest';
 const migrationDirectory = path.resolve(process.cwd(), 'migrations');
 
 describe('fresh database bootstrap', () => {
-  it('contains the initialization and voice reliability migrations', async () => {
+  it('contains the initialization, voice reliability and kiosk migrations', async () => {
     const files = (await readdir(migrationDirectory))
       .filter((filename: string) => filename.endsWith('.sql'))
       .sort();
 
-    expect(files).toEqual(['001_init.sql', '002_voice_reliability.sql']);
+    expect(files).toEqual(['001_init.sql', '002_voice_reliability.sql', '003_event_type_kiosk.sql']);
   });
 
   it('defines the final schema without legacy compatibility columns', async () => {

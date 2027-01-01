@@ -113,7 +113,9 @@ The prompt instructs the model not to pair a canonical value with a display-unit
 
 ## Catalog refresh
 
-The catalog refreshes automatically. To apply event-type or alias changes immediately, call:
+Logbook refreshes the voice catalog before building each LLM API instance. The prompt and tool schemas share the same set of active types, including types hidden from the kiosk. If the backend is temporarily unreachable, the coordinator retains the last successful catalog.
+
+Background refresh also runs at the configured interval. To refresh manually, call:
 
 ```text
 event_logbook.refresh_catalog

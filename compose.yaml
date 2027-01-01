@@ -60,4 +60,5 @@ services:
 
 volumes:
   logbook-db-pg18:
+    external: true
     name: ${DB_VOLUME_NAME:-logbook-backend_logbook-db-pg18}

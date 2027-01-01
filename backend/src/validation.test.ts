@@ -6,6 +6,7 @@ import {
   eventEndSchema,
   eventTypeCreateSchema,
   eventTypeKeySchema,
+  eventTypeUpdateSchema,
   eventUpdateSchema,
   latestEventUpdateSchema,
   pointEventLogSchema,
@@ -30,6 +31,16 @@ describe('validation', () => {
     const parsed = eventTypeCreateSchema.parse({ key: 'water', name: 'Water' });
     expect(parsed.key).toBe('water');
     expect('eventMode' in parsed).toBe(false);
+  });
+
+  it('accepts explicit kiosk visibility independently of activation and preserves omissions', () => {
+    const input = { key: 'water', name: 'Water' };
+    expect(eventTypeCreateSchema.parse({ ...input, showInKiosk: false }).showInKiosk).toBe(false);
+    expect(eventTypeUpdateSchema.parse({ showInKiosk: false })).toEqual({ showInKiosk: false });
+    expect(eventTypeUpdateSchema.parse({ showInKiosk: true })).toEqual({ showInKiosk: true });
+    expect(eventTypeUpdateSchema.parse({ isActive: true })).not.toHaveProperty('showInKiosk');
+    expect(() => eventTypeCreateSchema.parse({ ...input, showInKiosk: 'false' })).toThrow();
+    expect(() => eventTypeUpdateSchema.parse({ name: 'Water', showInKiosk: null })).toThrow();
   });
 
   it('accepts energy and power catalog keys', () => {

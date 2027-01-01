@@ -103,7 +103,8 @@ const eventTypeFields = {
   defaultUnitKey: unitKeySchema.nullable().optional(),
   icon: z.string().trim().max(100).nullable().optional(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullable().optional(),
-  voiceAliases: voiceAliasesSchema.optional()
+  voiceAliases: voiceAliasesSchema.optional(),
+  showInKiosk: z.boolean().optional()
 };
 
 const eventTypeCreateObjectSchema = z.object(eventTypeFields);
@@ -122,6 +123,7 @@ const eventTypeUpdateObjectSchema = z.object({
   icon: eventTypeFields.icon,
   color: eventTypeFields.color,
   voiceAliases: eventTypeFields.voiceAliases,
+  showInKiosk: eventTypeFields.showInKiosk,
   isActive: z.boolean().optional()
 });
 type EventTypeUpdateCandidate = z.infer<typeof eventTypeUpdateObjectSchema>;

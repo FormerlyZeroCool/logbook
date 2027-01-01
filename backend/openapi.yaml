@@ -177,7 +177,7 @@ paths:
           default: false
       responses:
         '200':
-          description: Event type summaries
+          description: Event type summaries including the showInKiosk display setting
     post:
       summary: Create an event type
       requestBody:
@@ -204,7 +204,7 @@ paths:
       summary: Get one event type
       responses:
         '200':
-          description: Event type
+          description: Event type including the showInKiosk display setting
     patch:
       summary: Update or archive an event type
       requestBody:
@@ -663,6 +663,10 @@ components:
           - string
           - 'null'
           pattern: ^#[0-9A-Fa-f]{6}$
+        showInKiosk:
+          type: boolean
+          default: true
+          description: Show this type in kiosk mode while active. Voice and logging are unaffected.
         voiceAliases:
           type: array
           maxItems: 50
@@ -697,6 +701,9 @@ components:
           - 'null'
         isActive:
           type: boolean
+        showInKiosk:
+          type: boolean
+          description: Set kiosk visibility independently of active status. Omit to keep the current setting.
         voiceAliases:
           type: array
           maxItems: 50
